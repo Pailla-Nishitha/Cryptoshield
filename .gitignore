@@ -47,3 +47,9 @@ desktop.ini
 # Temporary files
 temp/
 tmp/
+# Paper preparation files
+research/src/collect_references.py
+research/src/verify_references.py
+research/src/make_manuscript_figures.py
+research/src/make_conceptual_diagrams.py
+research/notebooks/dataset_inspection.ipynb
