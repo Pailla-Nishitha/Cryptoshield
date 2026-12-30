@@ -1,0 +1,33 @@
+.cryptoshield-warning {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #ef4444dd;
+  color: white;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 999999;
+  max-width: 400px;
+  font-family: Arial, sans-serif;
+  transition: opacity 0.5s ease;
+}
+
+.cryptoshield-warning .warning-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.cryptoshield-warning .warning-icon {
+  font-size: 1.4rem;
+}
+
+.cryptoshield-warning .warning-address,
+.cryptoshield-warning .warning-details {
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}

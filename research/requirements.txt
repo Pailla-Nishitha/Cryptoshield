@@ -1,0 +1,9 @@
+# Python runtime: 3.10 or newer (3.11 recommended).
+# TensorFlow uses tf.keras; standalone Keras is included for explicit environment checks.
+pandas>=2.2,<3.0
+numpy>=1.26,<2.2
+scikit-learn>=1.4,<2.0
+matplotlib>=3.8,<4.0
+seaborn>=0.13,<1.0
+tensorflow>=2.16,<3.0
+keras>=3.0,<4.0

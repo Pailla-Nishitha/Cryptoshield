@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoShield</title>
+  <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <h1>🔐 CryptoShield</h1>
+      <p class="subtitle">Your crypto security companion</p>
+    </header>
+
+    <div class="stats-section">
+      <h2>Stats</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total Alerts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value alert-value" id="stat-unread">0</div>
+          <div class="stat-label">Unread</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="check-section">
+      <h2>Check Wallet Address</h2>
+      <div class="check-form">
+        <input type="text" id="wallet-input" placeholder="Enter wallet address (BTC/ETH)">
+        <button id="check-btn">Check</button>
+      </div>
+      <div id="check-result" class="result-section hidden"></div>
+    </div>
+
+    <div class="alerts-section">
+      <h2>Recent Alerts</h2>
+      <div id="alerts-list" class="alerts-list"></div>
+    </div>
+
+    <footer class="popup-footer">
+      <a href="http://localhost:3000" target="_blank">Open CryptoShield Dashboard</a>
+    </footer>
+  </div>
+
+  <script src="scripts/popup.js"></script>
+</body>
+</html>

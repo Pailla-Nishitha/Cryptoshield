@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CryptoShield - Graph Visualization</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body { margin: 0; padding:0; }
+        .container { padding: 20px; }
+        #graph-container {
+          height:700px; 
+          width: 100%;
+          background: #0f172a; 
+          border:1px solid #334155; 
+          border-radius: 12px;
+          overflow: hidden;
+          position: relative;
+        }
+        .legend-item { display: flex; align-items:center; gap: 8px; }
+        .legend-dot { height:14px; width:14px; border-radius:50%; }
+        .card { padding:16px; background: rgba(30,41,59,0.7); border-radius: 8px; border:1px solid #334155; }
+        .flex-row { display:flex; gap:16px; }
+        .flex-col { display:flex; flex-direction: column; gap: 12px; }
+        svg { width:100%; height:100%; }
+        .node { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h1>🔐 CryptoShield</h1>
+            <div style="display:flex; gap: 12px;">
+              <button onclick="window.location.href='index.html'" style="background: #334155; border: none; padding: 8px 16px; border-radius: 6px; color: #e2e8f0; font-weight: 600; cursor: pointer;">
+                ← Back to Dashboard
+              </button>
+            </div>
+          </div>
+          <p>Network Graph Visualization</p>
+        </header>
+        
+        <div class="flex-row" style="margin-top:20px;">
+            <div class="card" style="flex:0.7;">
+                <div id="graph-container"></div>
+            </div>
+
+            <div class="card" style="flex:0.3; display:flex; flex-direction: column; gap: 20px;">
+                <div class="flex-col">
+                    <h3 style="margin:0; color:#e2e8f0;">📊 Stats</h3>
+                    <div id="graph-stats"></div>
+                </div>
+                
+                <div class="flex-col">
+                    <h3 style="margin:0; color:#e2e8f0;">🔑 Legend</h3>
+                    <div class="legend-item"><div class="legend-dot" style="background:#ef4444;"></div> Scam Wallet</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;"></div> Victim</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div> Exchange</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#60a5fa;"></div> Normal User</div>
+                </div>
+                
+                <div class="flex-col">
+                    <h3 style="margin:0; color:#e2e8f0;">🧭 Controls</h3>
+                    <button id="reset-graph" style="padding:8px 16px; border:none; border-radius:6px; background:#8b5cf6; color:white; cursor:pointer;">
+                        Refresh Graph
+                    </button>
+                </div>
+                
+                <div class="flex-col" id="node-details">
+                    <h3 style="margin:0; color:#e2e8f0;">📍 Node Details</h3>
+                    <p style="color:#94a3b8;">Click on any node to see information!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script>
+        const typeColors = {
+            scam: '#ef4444',
+            victim: '#fbbf24',
+            exchange: '#10b981',
+            normal: '#60a5fa'
+        };
+        let currentData = null;
+
+        async function loadGraph() {
+            try {
+                const resp = await fetch('/api/graph');
+                const data = await resp.json();
+                currentData = data;
+                document.getElementById('graph-stats').innerHTML = `
+                    <div><strong>Total Nodes:</strong> ${data.stats.totalNodes}</div>
+                    <div><strong>Total Edges:</strong> ${data.stats.totalEdges}</div>
+                    <div><strong>Scam Nodes:</strong> ${data.stats.typeCounts.scam}</div>
+                    <div><strong>Victim Nodes:</strong> ${data.stats.typeCounts.victim}</div>
+                    <div><strong>Exchange Nodes:</strong> ${data.stats.typeCounts.exchange}</div>
+                `;
+                initializeGraph(data);
+            } catch(err) {
+                console.error('Error loading graph:', err);
+            }
+        }
+
+        function initializeGraph(data) {
+            document.getElementById('graph-container').innerHTML = '';
+            
+            const width = document.getElementById('graph-container').clientWidth;
+            const height = document.getElementById('graph-container').clientHeight;
+            
+            const svg = d3.select('#graph-container')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+
+            const simulation = d3.forceSimulation(data.nodes)
+                .force('link', d3.forceLink(data.edges).id(d => d.id).distance(100))
+                .force('charge', d3.forceManyBody().strength(-300))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collide', d3.forceCollide().radius(30));
+
+            const links = svg.append('g')
+                .selectAll('line')
+                .data(data.edges)
+                .join('line')
+                .attr('stroke', '#475569')
+                .attr('stroke-width', d => Math.max(1, d.transactionCount / 5));
+
+            const nodeGroups = svg.append('g')
+                .selectAll('g')
+                .data(data.nodes)
+                .join('g')
+                .attr('class', 'node');
+
+            nodeGroups.append('circle')
+                .attr('r', d => d.type === 'scam' ? 15 : d.type === 'exchange' ? 12 : 8)
+                .attr('fill', d => typeColors[d.type])
+                .attr('stroke', '#ffffff')
+                .attr('stroke-width', 2);
+
+            nodeGroups.append('text')
+                .text(d => d.label)
+                .attr('x', d => (d.type === 'scam' ? 15 : d.type === 'exchange' ? 12 : 8) + 5)
+                .attr('y', 4)
+                .attr('fill', '#e2e8f0')
+                .attr('font-size', '12px');
+
+            nodeGroups.on('click', (event, d) => {
+                showNodeDetails(d);
+            });
+
+            simulation.on('tick', () => {
+                links
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+
+                nodeGroups.attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+        }
+
+        function showNodeDetails(node) {
+            document.getElementById('node-details').innerHTML = `
+                <h3 style="margin:0; color:#e2e8f0;">📍 Node Details</h3>
+                <p style="margin: 8px 0;"><strong>Label:</strong> ${node.label}</p>
+                <p style="margin: 8px 0;"><strong>Type:</strong> ${node.type}</p>
+                <p style="margin: 8px 0;"><strong>Address:</strong> <span style="font-family:monospace;">${node.id}</span></p>
+                <p style="margin: 8px 0;"><strong>Network:</strong> ${node.network}</p>
+                ${node.risk !== undefined ? `<p style="margin: 8px 0;"><strong>Risk Score:</strong> ${node.risk}</p>` : ''}
+                ${node.category ? `<p style="margin: 8px 0;"><strong>Category:</strong> ${node.category}</p>` : ''}
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadGraph();
+            document.getElementById('reset-graph').onclick = async () => {
+                await loadGraph();
+            };
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoShield - Wallet Verification</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .wallet-container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .wallet-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 24px;
+    }
+    .wallet-form-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .wallet-form input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.7);
+      color: #e2e8f0;
+      font-size: 1rem;
+    }
+    .wallet-form select {
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.7);
+      color: #e2e8f0;
+      font-size: 1rem;
+    }
+    .wallet-form button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      background: #10b981;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+    .wallet-form button:hover {
+      background: #059669;
+    }
+    .wallet-form button:disabled {
+      background: #334155;
+      cursor: not-allowed;
+    }
+    .assessment-result {
+      display: none;
+    }
+    .assessment-result.show {
+      display: block;
+    }
+    .risk-score-circle {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 8px solid;
+      margin: 20px 0;
+    }
+    .risk-score-value {
+      font-size: 3.5rem;
+      font-weight: bold;
+    }
+    .risk-score-label {
+      font-size: 1.2rem;
+      margin-top: 4px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .stat-card {
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #334155;
+    }
+    .stat-card h4 {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .stat-card .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #e2e8f0;
+    }
+    .factors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .factor-item {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .factor-item.risk {
+      background: rgba(239, 68, 68, 0.15);
+      border-left: 3px solid #ef4444;
+      color: #fca5a5;
+    }
+    .factor-item.positive {
+      background: rgba(16, 185, 129, 0.15);
+      border-left: 3px solid #10b981;
+      color: #6ee7b7;
+    }
+    .actions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .action-item {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 14px;
+      border-radius: 8px;
+      border-left: 3px solid #f59e0b;
+    }
+    .loading-spinner {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border: 4px solid rgba(16, 185, 129, 0.2);
+      border-radius: 50%;
+      border-top-color: #10b981;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+    .blacklist-item {
+      background: rgba(239, 68, 68, 0.1);
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .tx-summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #334155;
+    }
+    .tx-summary-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔐 CryptoShield</h1>
+      <p>Wallet Verification Tool - Detailed Risk Assessment</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn" onclick="window.location.href='index.html'">Dashboard</button>
+      <button class="tab-btn active">Wallet Verification</button>
+    </div>
+
+    <div class="wallet-container">
+      <div class="wallet-form">
+        <h2>Verify Wallet Address</h2>
+        <div class="wallet-form-row">
+          <input type="text" id="walletAddressInput" placeholder="Enter wallet address (e.g., 0x... or 1...)">
+          <select id="walletNetworkSelect">
+            <option value="Ethereum">Ethereum</option>
+            <option value="Bitcoin">Bitcoin</option>
+          </select>
+          <button id="verifyWalletBtn" onclick="verifyWallet()">Verify Wallet</button>
+        </div>
+      </div>
+
+      <div id="assessmentResult" class="assessment-result">
+        <div id="loadingIndicator" style="text-align: center; padding: 40px;">
+          <div class="loading-spinner"></div>
+          <p style="margin-top: 16px; color: #94a3b8;">Analyzing wallet...</p>
+        </div>
+
+        <div id="resultContent" style="display: none;">
+          <div style="text-align: center; margin-bottom: 24px;">
+            <div id="riskScoreCircle" class="risk-score-circle" style="margin: 0 auto;">
+              <span id="riskScoreValue" class="risk-score-value">0</span>
+              <span id="riskScoreLabel" class="risk-score-label">Risk Score</span>
+            </div>
+            <h3 id="riskLevelText" style="font-size: 1.4rem;">Safe</h3>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 24px;">
+            <div class="stat-card">
+              <h4>Scam Probability</h4>
+              <span id="scamProbabilityValue" class="stat-value">0%</span>
+            </div>
+            <div class="stat-card">
+              <h4>Blacklist Status</h4>
+              <span id="blacklistStatusValue" class="stat-value">Clean</span>
+            </div>
+            <div class="stat-card">
+              <h4>Network</h4>
+              <span id="networkValue" class="stat-value">Ethereum</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="stat-card">
+              <h3 style="margin-bottom: 16px; color: #e2e8f0;">Transaction History Summary</h3>
+              <div id="txSummaryContainer">
+                <div class="tx-summary-item">
+                  <span>Total Transactions</span>
+                  <span id="totalTxValue">-</span>
+                </div>
+                <div class="tx-summary-item">
+                  <span>First Seen</span>
+                  <span id="firstSeenValue">-</span>
+                </div>
+                <div class="tx-summary-item">
+                  <span>Last Seen</span>
+                  <span id="lastSeenValue">-</span>
+                </div>
+                <div class="tx-summary-item">
+                  <span>Unique Connections</span>
+                  <span id="uniqueConnValue">-</span>
+                </div>
+                <div class="tx-summary-item">
+                  <span>Avg Transaction Size</span>
+                  <span id="avgTxSizeValue">-</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <h3 style="margin-bottom: 16px; color: #e2e8f0;">Risk Factors</h3>
+              <div id="riskFactorsList" class="factors-list"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 24px;">
+            <div class="stat-card">
+              <h3 style="margin-bottom: 16px; color: #e2e8f0;">Positive Factors</h3>
+              <div id="positiveFactorsList" class="factors-list"></div>
+            </div>
+
+            <div class="stat-card">
+              <h3 style="margin-bottom: 16px; color: #e2e8f0;">Recommended Actions</h3>
+              <div id="actionsList" class="actions-list"></div>
+            </div>
+          </div>
+
+          <div id="blacklistDetailsContainer" class="stat-card" style="margin-top: 24px; display: none;">
+            <h3 style="margin-bottom: 16px; color: #ef4444;">⚠️ Blacklist Matches</h3>
+            <div id="blacklistDetailsList"></div>
+          </div>
+
+          <div style="margin-top: 24px; text-align: center;">
+            <button onclick="resetForm()" style="padding: 10px 20px; border-radius: 6px; border: 1px solid #334155; background: rgba(15, 23, 42, 0.7); color: #e2e8f0; cursor: pointer;">Verify Another Wallet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getRiskScoreColor(score) {
+      if (score <= 25) return '#10b981';
+      if (score <= 50) return '#f59e0b';
+      if (score <= 75) return '#ef4444';
+      return '#7f1d1d';
+    }
+
+    async function verifyWallet() {
+      const address = document.getElementById('walletAddressInput').value.trim();
+      const network = document.getElementById('walletNetworkSelect').value;
+
+      if (!address) {
+        alert('Please enter a wallet address');
+        return;
+      }
+
+      const resultDiv = document.getElementById('assessmentResult');
+      const loadingDiv = document.getElementById('loadingIndicator');
+      const contentDiv = document.getElementById('resultContent');
+
+      resultDiv.classList.add('show');
+      loadingDiv.style.display = 'block';
+      contentDiv.style.display = 'none';
+
+      try {
+        const response = await fetch(`/api/wallet-assessment?address=${encodeURIComponent(address)}&network=${encodeURIComponent(network)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Verification failed');
+        }
+
+        loadingDiv.style.display = 'none';
+        contentDiv.style.display = 'block';
+
+        document.getElementById('riskScoreValue').textContent = data.riskScore;
+        document.getElementById('riskLevelText').textContent = data.riskLevel;
+        const color = getRiskScoreColor(data.riskScore);
+        document.getElementById('riskScoreCircle').style.borderColor = color;
+        document.getElementById('riskScoreValue').style.color = color;
+        document.getElementById('riskLevelText').style.color = color;
+
+        document.getElementById('scamProbabilityValue').textContent = `${data.scamProbability}%`;
+        document.getElementById('blacklistStatusValue').textContent = data.isBlacklisted ? 'Blacklisted' : 'Clean';
+        document.getElementById('blacklistStatusValue').style.color = data.isBlacklisted ? '#ef4444' : '#10b981';
+        document.getElementById('networkValue').textContent = data.network;
+
+        document.getElementById('totalTxValue').textContent = data.transactionHistory.totalTransactions;
+        document.getElementById('firstSeenValue').textContent = data.transactionHistory.firstSeen;
+        document.getElementById('lastSeenValue').textContent = data.transactionHistory.lastSeen;
+        document.getElementById('uniqueConnValue').textContent = data.transactionHistory.uniqueConnections;
+        document.getElementById('avgTxSizeValue').textContent = data.transactionHistory.avgTransactionSize;
+
+        const riskList = document.getElementById('riskFactorsList');
+        riskList.innerHTML = data.riskFactors.length > 0 
+          ? data.riskFactors.map(f => `<div class="factor-item risk">🚨 ${f}</div>`).join('')
+          : '<div style="color: #10b981; padding: 10px; text-align: center;">No significant risk factors</div>';
+
+        const posList = document.getElementById('positiveFactorsList');
+        posList.innerHTML = data.positiveFactors.length > 0 
+          ? data.positiveFactors.map(f => `<div class="factor-item positive">✅ ${f}</div>`).join('')
+          : '<div style="color: #94a3b8; padding: 10px; text-align: center;">No specific positive factors</div>';
+
+        const actionsList = document.getElementById('actionsList');
+        actionsList.innerHTML = data.recommendedActions.map(a => `<div class="action-item">💡 ${a}</div>`).join('');
+
+        const blacklistContainer = document.getElementById('blacklistDetailsContainer');
+        if (data.isBlacklisted) {
+          blacklistContainer.style.display = 'block';
+          document.getElementById('blacklistDetailsList').innerHTML = data.blacklistDetails.map(match => `
+            <div class="blacklist-item">
+              <div style="font-weight: bold; margin-bottom: 4px;">${match.category}</div>
+              <div style="font-size: 0.9rem; color: #94a3b8;">Source: ${match.source} • Risk: ${match.riskScore}</div>
+            </div>
+          `).join('');
+        } else {
+          blacklistContainer.style.display = 'none';
+        }
+
+      } catch (error) {
+        console.error(error);
+        alert('Error verifying wallet: ' + error.message);
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('walletAddressInput').value = '';
+      document.getElementById('assessmentResult').classList.remove('show');
+      document.getElementById('loadingIndicator').style.display = 'block';
+      document.getElementById('resultContent').style.display = 'none';
+    }
+
+    document.getElementById('walletAddressInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') verifyWallet();
+    });
+  </script>
+</body>
+</html>

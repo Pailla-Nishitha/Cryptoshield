@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoShield - Transaction Monitor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 12px;">
+        <h1>🔐 CryptoShield</h1>
+        <div style="display: flex; gap: 12px;">
+          <button onclick="window.location.href='graph.html'" style="background: #8b5cf6; border: none; padding: 8px 16px; border-radius: 6px; color: white; font-weight: 600; cursor: pointer;">
+            🕸️ Graph
+          </button>
+          <button onclick="window.location.href='analytics.html'" style="background: #6366f1; border: none; padding: 8px 16px; border-radius: 6px; color: white; font-weight: 600; cursor: pointer;">
+            📊 Analytics
+          </button>
+          <button onclick="window.location.href='wallet.html'" style="background: #10b981; border: none; padding: 8px 16px; border-radius: 6px; color: white; font-weight: 600; cursor: pointer;">
+            🔍 Wallet Verification
+          </button>
+        </div>
+      </div>
+      <p>Real-time Cryptocurrency Transaction Monitoring</p>
+    </header>
+
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot"></span>
+        <span id="connection-status">Connecting...</span>
+      </div>
+      <div class="status-item">
+        <strong>Transactions:</strong> <span id="tx-count">0</span>
+      </div>
+      <div class="status-item">
+        <strong>Suspicious:</strong> <span id="suspicious-count">0</span>
+      </div>
+      <div class="status-item alerts-indicator">
+        <strong>🔔 Alerts:</strong> 
+        <span id="alert-count" class="alert-count-badge">0</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="transactions">Transactions</button>
+      <button class="tab-btn" data-tab="suspicious">Suspicious Alerts</button>
+      <button class="tab-btn" data-tab="wallet-risk">Wallet Risk Score</button>
+      <button class="tab-btn" data-tab="ml-detect">ML Scam Detector</button>
+      <button class="tab-btn" data-tab="anomaly-detect">Anomaly Detection</button>
+      <button class="tab-btn" data-tab="multi-classify">Multi-Category Scam Classifier</button>
+      <button class="tab-btn" data-tab="xai-dashboard">Explainable AI (XAI) Dashboard</button>
+      <button class="tab-btn" data-tab="threat-intel">Threat Intelligence Dashboard</button>
+      <button class="tab-btn" data-tab="community">Community Reporting</button>
+      <button class="tab-btn" data-tab="social-monitor">Social Media Monitoring</button>
+      <button class="tab-btn" data-tab="alerts">📋 Alert Management</button>
+    </div>
+
+    <div class="tab-content active" id="transactions-tab">
+      <div class="table-container">
+        <table id="transactions-table">
+          <thead>
+            <tr>
+              <th>Network</th>
+              <th>Hash</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Amount</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-content" id="suspicious-tab">
+      <div class="table-container">
+        <table id="suspicious-table">
+          <thead>
+            <tr>
+              <th>Network</th>
+              <th>Alert Type</th>
+              <th>Hash</th>
+              <th>Amount</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="suspicious-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-content" id="wallet-risk-tab">
+      <div class="wallet-risk-container">
+        <div class="search-box">
+          <h2>Check Wallet Risk Score</h2>
+          <div class="search-form">
+            <input type="text" id="wallet-address" placeholder="Enter wallet address (Bitcoin or Ethereum)">
+            <select id="network-select">
+              <option value="Ethereum">Ethereum</option>
+              <option value="Bitcoin">Bitcoin</option>
+            </select>
+            <button id="check-risk-btn">Check Risk</button>
+          </div>
+        </div>
+
+        <div id="risk-result" class="risk-result hidden">
+          <div class="risk-score-display">
+            <div class="score-circle" id="score-circle">
+              <span id="score-value">0</span>
+              <span class="score-label">Risk Score</span>
+            </div>
+            <div class="risk-level" id="risk-level">Safe</div>
+          </div>
+
+          <div class="risk-details">
+            <h3>Wallet Details</h3>
+            <div class="detail-item">
+              <span class="detail-label">Address:</span>
+              <span class="detail-value" id="detail-address">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Network:</span>
+              <span class="detail-value" id="detail-network">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Wallet Age:</span>
+              <span class="detail-value" id="detail-age">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Transaction Count:</span>
+              <span class="detail-value" id="detail-tx-count">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Total Volume:</span>
+              <span class="detail-value" id="detail-volume">-</span>
+            </div>
+          </div>
+
+          <div class="risk-factors" id="risk-factors">
+            <h3>Risk Factors</h3>
+            <ul id="factors-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="ml-detect-tab">
+      <div class="ml-detect-container">
+        <div class="search-box">
+          <h2>🤖 ML-Powered Scam Detection</h2>
+          <div class="search-form">
+            <input type="text" id="ml-wallet-address" placeholder="Enter wallet address">
+            <select id="ml-network-select">
+              <option value="Ethereum">Ethereum</option>
+              <option value="Bitcoin">Bitcoin</option>
+            </select>
+            <button id="check-ml-btn">Run Detection</button>
+          </div>
+        </div>
+
+        <div id="ml-result" class="ml-result hidden">
+          <div class="ml-score-display">
+            <div class="fraud-prob-circle" id="fraud-circle">
+              <span id="fraud-prob">0%</span>
+              <span class="prob-label">Fraud Probability</span>
+            </div>
+            <div class="ml-classification" id="ml-classification">LEGITIMATE</div>
+          </div>
+
+          <div class="ml-features">
+            <h3>Transaction Features Analyzed</h3>
+            <div class="feature-item">
+              <span class="feature-label">Average Amount:</span>
+              <span class="feature-value" id="ml-amount">-</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-label">Transaction Frequency:</span>
+              <span class="feature-value" id="ml-frequency">-</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-label">Wallet Age:</span>
+              <span class="feature-value" id="ml-wallet-age">-</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-label">Total Transactions:</span>
+              <span class="feature-value" id="ml-tx-count">-</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-label">Unique Connections:</span>
+              <span class="feature-value" id="ml-connections">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="anomaly-detect-tab">
+      <div class="anomaly-container">
+        <div class="search-box">
+          <h2>🔍 Anomaly Detection (Autoencoder)</h2>
+          <p class="subtitle">Detect unusual transaction patterns, sudden spikes, and suspicious fund movements</p>
+          <div class="anomaly-form">
+            <div class="form-group">
+              <label for="anomaly-amount">Average Amount</label>
+              <input type="number" id="anomaly-amount" placeholder="e.g., 50">
+            </div>
+            <div class="form-group">
+              <label for="anomaly-frequency">Transaction Frequency</label>
+              <input type="number" id="anomaly-frequency" placeholder="e.g., 20">
+            </div>
+            <div class="form-group">
+              <label for="anomaly-wallet-age">Wallet Age (days)</label>
+              <input type="number" id="anomaly-wallet-age" placeholder="e.g., 150">
+            </div>
+            <div class="form-group">
+              <label for="anomaly-tx-count">Total Transactions</label>
+              <input type="number" id="anomaly-tx-count" placeholder="e.g., 100">
+            </div>
+            <div class="form-group">
+              <label for="anomaly-connections">Unique Connections</label>
+              <input type="number" id="anomaly-connections" placeholder="e.g., 20">
+            </div>
+            <button id="check-anomaly-btn" class="primary-btn">Detect Anomaly</button>
+            <button id="random-anomaly-btn" class="secondary-btn">Random Test</button>
+          </div>
+        </div>
+
+        <div id="anomaly-result" class="anomaly-result hidden">
+          <div class="anomaly-score-display">
+            <div class="reconstruction-circle" id="recon-circle">
+              <span id="recon-error">0.0000</span>
+              <span class="recon-label">Reconstruction Error</span>
+            </div>
+            <div class="anomaly-severity" id="anomaly-severity">Normal</div>
+          </div>
+
+          <div class="anomaly-details">
+            <h3>Detection Details</h3>
+            <div class="detail-item">
+              <span class="detail-label">Status:</span>
+              <span class="detail-value" id="anomaly-status">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Threshold:</span>
+              <span class="detail-value" id="anomaly-threshold">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Analyzed Features:</span>
+              <span class="detail-value" id="anomaly-features">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="multi-classify-tab">
+      <div class="multi-classify-container">
+        <div class="search-box">
+          <h2>🎯 Multi-Category Scam Classifier</h2>
+          <p class="subtitle">Classify wallets into 8 categories: Legitimate, Phishing, Ponzi, Rug Pull, Fake Airdrop, Honeypot, Pump-and-Dump, Fake Exchange</p>
+          <div class="classify-form">
+            <button id="random-classify-btn" class="primary-btn">Generate Random Test</button>
+          </div>
+        </div>
+
+        <div id="classify-result" class="classify-result hidden">
+          <div class="classify-score-display">
+            <div class="category-circle" id="category-circle">
+              <span id="category-name">Legitimate</span>
+              <span class="category-label">Category</span>
+            </div>
+            <div class="confidence-badge" id="confidence-badge">95.00%</div>
+          </div>
+
+          <div class="all-probabilities">
+            <h3>All Category Probabilities</h3>
+            <div id="probabilities-list"></div>
+          </div>
+
+          <div class="classify-features">
+            <h3>Analyzed Features</h3>
+            <div id="features-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="xai-dashboard-tab">
+      <div class="xai-dashboard-container">
+        <div class="search-box">
+          <h2>🧠 Explainable AI Dashboard</h2>
+          <p class="subtitle">See the reasons behind our predictions. Understand which factors contributed most to the decision.</p>
+          <div class="xai-form">
+            <button id="random-xai-btn" class="primary-btn">Generate Random Explanation</button>
+          </div>
+        </div>
+
+        <div id="xai-result" class="xai-result hidden">
+          <div class="xai-main-summary">
+            <div class="xai-risk-score">
+              <div class="xai-score-circle" id="xai-score-circle">
+                <span id="xai-score-value">0</span>
+                <span class="xai-score-label">Overall Risk Score</span>
+              </div>
+              <div class="xai-prediction" id="xai-prediction">Legitimate</div>
+            </div>
+            <div class="xai-summary-card">
+              <h3>Summary</h3>
+              <p id="xai-summary-text"></p>
+            </div>
+          </div>
+
+          <div class="xai-factors">
+            <div class="xai-risk-factors">
+              <h3>⚠️ Key Risk Factors</h3>
+              <div id="xai-risk-factors-list"></div>
+            </div>
+            <div class="xai-safe-factors">
+              <h3>✅ Key Safe Factors</h3>
+              <div id="xai-safe-factors-list"></div>
+            </div>
+          </div>
+
+          <div class="xai-contributions">
+            <h3>📊 Feature Contributions</h3>
+            <div id="xai-contributions-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THREAT INTELLIGENCE DASHBOARD -->
+    <div class="tab-content" id="threat-intel-tab">
+      <div class="threat-intel-container">
+        <div class="search-box">
+          <h2>🛡️ Threat Intelligence Dashboard</h2>
+          <p class="subtitle">Monitor scam wallets, blacklists, fraud reports, and threat feeds in real-time</p>
+          <div class="threat-intel-controls">
+            <div class="wallet-check-form">
+              <input type="text" id="check-wallet-address" placeholder="Enter wallet address to check">
+              <select id="check-wallet-network">
+                <option value="all">All Networks</option>
+                <option value="Bitcoin">Bitcoin</option>
+                <option value="Ethereum">Ethereum</option>
+              </select>
+              <button id="check-wallet-btn" class="primary-btn">Check Wallet</button>
+            </div>
+            <button id="update-feeds-btn" class="secondary-btn">Update Threat Feeds</button>
+          </div>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="threat-stats-grid">
+          <div class="stat-card">
+            <h3>Total Blacklisted Wallets</h3>
+            <div class="stat-value" id="stat-blacklisted">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Fraud Reports</h3>
+            <div class="stat-value" id="stat-fraud-reports">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Active Threat Feeds</h3>
+            <div class="stat-value" id="stat-feeds">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Recent Matches</h3>
+            <div class="stat-value" id="stat-recent-matches">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Auto-Update</h3>
+            <div class="stat-value" id="stat-auto-update">-</div>
+          </div>
+          <div class="stat-card">
+            <h3>Last Updated</h3>
+            <div class="stat-value" id="stat-last-update">-</div>
+          </div>
+        </div>
+
+        <!-- RESULTS FROM WALLET CHECK -->
+        <div id="wallet-check-result" class="wallet-check-result hidden">
+          <h3>Wallet Check Result</h3>
+          <div id="wallet-check-content"></div>
+        </div>
+
+        <div class="threat-content-grid">
+          <!-- BLACKLISTED WALLETS TABLE -->
+          <div class="blacklist-container">
+            <h3>Blacklisted Wallets</h3>
+            <div class="table-container">
+              <table id="blacklist-table">
+                <thead>
+                  <tr>
+                    <th>Network</th>
+                    <th>Address</th>
+                    <th>Category</th>
+                    <th>Risk Score</th>
+                    <th>Reports</th>
+                    <th>Source</th>
+                    <th>First Seen</th>
+                  </tr>
+                </thead>
+                <tbody id="blacklist-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- FRAUD REPORTS -->
+          <div class="fraud-reports-container">
+            <h3>Recent Fraud Reports</h3>
+            <div id="fraud-reports-list"></div>
+          </div>
+        </div>
+
+        <div class="threat-content-grid">
+          <!-- THREAT FEEDS -->
+          <div class="feeds-container">
+            <h3>Threat Feeds</h3>
+            <div id="feeds-list"></div>
+            <button id="toggle-auto-update-btn" class="secondary-btn" style="margin-top: 15px;">Start Auto-Update</button>
+          </div>
+
+          <!-- RECENT MATCHES -->
+          <div class="recent-matches-container">
+            <h3>Recent Transaction Matches</h3>
+            <div id="recent-matches-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY REPORTING DASHBOARD -->
+    <div class="tab-content" id="community-tab">
+      <div class="community-container">
+        <div class="search-box">
+          <h2>🤝 Community Reporting Platform</h2>
+          <p class="subtitle">Report suspicious wallets, vote on reports, view community trust scores, and moderate content</p>
+        </div>
+
+        <!-- SUBMIT REPORT FORM -->
+        <div class="report-form-container">
+          <h3>Submit New Report</h3>
+          <div class="report-form">
+            <input type="text" id="report-address" placeholder="Wallet address to report" />
+            <select id="report-network">
+              <option value="Bitcoin">Bitcoin</option>
+              <option value="Ethereum">Ethereum</option>
+            </select>
+            <select id="report-category">
+              <option value="phishing">Phishing</option>
+              <option value="rugPull">Rug Pull</option>
+              <option value="fakeAirdrop">Fake Airdrop</option>
+              <option value="fakeExchange">Fake Exchange</option>
+              <option value="pumpAndDump">Pump and Dump</option>
+              <option value="other">Other</option>
+            </select>
+            <input type="text" id="report-reporter" placeholder="Your name" />
+            <textarea id="report-description" placeholder="Description of the scam/fraud"></textarea>
+            <input type="text" id="report-evidence" placeholder="Evidence links (comma separated)" />
+            <button id="submit-report-btn" class="primary-btn">Submit Report</button>
+          </div>
+        </div>
+
+        <!-- COMMUNITY REPORTS -->
+        <div class="reports-container">
+          <div class="reports-header">
+            <h3>Community Reports</h3>
+            <select id="reports-filter">
+              <option value="">All</option>
+              <option value="pending">Pending</option>
+              <option value="verified">Verified</option>
+              <option value="dismissed">Dismissed</option>
+            </select>
+          </div>
+          <div id="reports-list"></div>
+        </div>
+
+        <!-- COMMUNITY TRUST SCORES -->
+        <div class="users-container">
+          <h3>Top Community Members</h3>
+          <div id="users-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- SOCIAL MEDIA MONITORING DASHBOARD -->
+    <div class="tab-content" id="social-monitor-tab">
+      <div class="social-monitor-container">
+        <div class="search-box">
+          <h2>📱 Social Media Monitoring</h2>
+          <p class="subtitle">Monitor Twitter/X, Telegram, and Reddit for cryptocurrency scams, fake giveaways, and rug pull promotions</p>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="threat-stats-grid">
+          <div class="stat-card">
+            <h3>Total Posts Monitored</h3>
+            <div class="stat-value" id="stat-social-posts">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Scam Alerts</h3>
+            <div class="stat-value" id="stat-social-alerts">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Critical Alerts</h3>
+            <div class="stat-value" id="stat-social-critical">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>High Alerts</h3>
+            <div class="stat-value" id="stat-social-high">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Medium Alerts</h3>
+            <div class="stat-value" id="stat-social-medium">0</div>
+          </div>
+        </div>
+
+        <div class="threat-content-grid">
+          <!-- ALERTS LIST -->
+          <div class="fraud-reports-container">
+            <h3>🚨 Recent Scam Alerts</h3>
+            <div id="social-alerts-list"></div>
+          </div>
+
+          <!-- POSTS LIST -->
+          <div class="blacklist-container">
+            <h3>📄 Monitored Posts</h3>
+            <div class="table-container">
+              <table id="social-posts-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th>
+                    <th>Author</th>
+                    <th>Content</th>
+                    <th>Risk Score</th>
+                    <th>Category</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="social-posts-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERT MANAGEMENT DASHBOARD -->
+    <div class="tab-content" id="alerts-tab">
+      <div class="alerts-container">
+        <div class="search-box">
+          <h2>📋 Alert Management</h2>
+          <p class="subtitle">View, manage, and mark alerts as read</p>
+          <button id="mark-all-read-btn" class="secondary-btn" style="margin-top: 10px;">Mark All as Read</button>
+        </div>
+        
+        <!-- ALERT STATS -->
+        <div class="threat-stats-grid" style="margin-bottom: 20px;">
+          <div class="stat-card">
+            <h3>Total Alerts</h3>
+            <div class="stat-value" id="stat-alert-total">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Unread Alerts</h3>
+            <div class="stat-value" id="stat-alert-unread" style="color: #ef4444;">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Critical</h3>
+            <div class="stat-value" id="stat-alert-critical" style="color: #ef4444;">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>High</h3>
+            <div class="stat-value" id="stat-alert-high" style="color: #f97316;">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Medium</h3>
+            <div class="stat-value" id="stat-alert-medium" style="color: #f59e0b;">0</div>
+          </div>
+        </div>
+        
+        <!-- ALERTS LIST -->
+        <div class="fraud-reports-container" style="flex: 1;">
+          <h3>Recent Alerts</h3>
+          <div id="alerts-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
