@@ -53,3 +53,21 @@ research/src/verify_references.py
 research/src/make_manuscript_figures.py
 research/src/make_conceptual_diagrams.py
 research/notebooks/dataset_inspection.ipynb
+# Datasets and generated model artifacts
+*.pkl
+*.joblib
+*.h5
+*.keras
+*.onnx
+*.pt
+*.pth
+
+# Local datasets
+datasets/
+data/raw/
+data/private/
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
