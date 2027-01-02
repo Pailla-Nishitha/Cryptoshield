@@ -1,154 +1,148 @@
 # CryptoShield
 
-**CryptoShield: A Multi-Layered Real-Time Cryptocurrency Scam Detection and Alert System**
+### A Multi-Layered Real-Time Cryptocurrency Scam Detection and Alert System
 
-CryptoShield is an AI-powered cybersecurity prototype designed to identify suspicious Bitcoin and Ethereum transactions using machine learning, blockchain APIs, anomaly detection, and real-time risk scoring.
+CryptoShield is an AI-powered cybersecurity research prototype designed to detect and assess suspicious cryptocurrency activity across Bitcoin and Ethereum. It combines blockchain transaction monitoring, machine learning, anomaly detection, wallet risk assessment, and explainable AI to help identify potentially fraudulent activity.
 
-## Features
+## Key Features
 
-- Real-time Bitcoin and Ethereum transaction monitoring.
-- Suspicious transaction pattern detection.
-- Wallet risk scoring and scam classification.
-- Machine learning-based detection using TensorFlow.js.
-- Anomaly detection and graph-based wallet relationship analysis.
-- Threat intelligence and community reporting.
-- Social media monitoring and exchange integration.
-- Explainable AI (XAI) support.
-- Live web dashboard with analytics and wallet analysis.
-- Browser extension (Manifest V3) for on-page scam warnings.
+- **Blockchain Monitoring:** Monitors Bitcoin and Ethereum transactions.
+- **Scam Detection:** Identifies suspicious transaction patterns.
+- **Wallet Risk Assessment:** Assigns risk scores to cryptocurrency wallets.
+- **Machine Learning:** Uses TensorFlow.js-based scam classification.
+- **Anomaly Detection:** Identifies unusual transaction behaviour.
+- **Graph Analysis:** Examines relationships between wallets.
+- **Threat Intelligence:** Integrates threat intelligence and community reports.
+- **Explainable AI:** Provides supporting information for risk assessments.
+- **Analytics Dashboard:** Displays transaction insights and wallet analysis.
+- **Browser Extension:** Manifest V3 extension for on-page cryptocurrency scam warnings.
 
-## Tech Stack
+## Technology Stack
 
-- **Backend:** Node.js, Express.js, WebSocket.
-- **Machine Learning:** TensorFlow.js.
-- **Frontend:** HTML, CSS, JavaScript.
-- **Blockchain:** Bitcoin and Ethereum APIs.
-- **Research:** Python, pandas, NumPy, scikit-learn, TensorFlow/Keras.
+| Component | Technologies |
+|---|---|
+| Backend | Node.js, Express.js, WebSocket |
+| Frontend | HTML, CSS, JavaScript |
+| Machine Learning | TensorFlow.js |
+| Blockchain | Bitcoin and Ethereum APIs |
+| Research Pipeline | Python, pandas, NumPy, scikit-learn, TensorFlow/Keras |
+| Browser Extension | Chrome Extension Manifest V3 |
+
+## Project Architecture
+
+```text
+                  CryptoShield
+                       |
+          +------------+------------+
+          |            |            |
+       Backend      Frontend     Extension
+          |            |            |
+     Blockchain     Dashboard    Scam Warnings
+     Monitoring     Analytics
+          |
+     Detection Engine
+          |
+   +------+------+---------+
+   |      |      |         |
+   ML   Anomaly  Graph   Threat
+   |    Detection Analysis Intel
+   +------+------+---------+
+          |
+    Wallet Risk Scoring
+          |
+     Risk Assessment
+          |
+      Dashboard
+```
 
 ## Project Structure
 
 ```text
-server.js
-src/                 Backend modules
-public/              Web dashboard
-extension/           Browser extension
-research/            Python research pipeline
-package.json         Node.js dependencies
+CryptoShield/
+|
+|-- server.js
+|-- src/                 # Backend and detection modules
+|-- public/              # Web dashboard and user interface
+|-- extension/           # Browser extension
+|-- research/            # Python research and model pipeline
+|-- package.json
+|-- package-lock.json
+|-- README.md
+|-- LICENSE
 ```
 
-## Getting Started
+## Installation and Setup
 
-### 1. Install dependencies
+### Prerequisites
+
+- Node.js and npm
+- Python and pip (for the research pipeline)
+- Google Chrome (for the browser extension)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Pailla-Nishitha/Cryptoshield.git
+cd Cryptoshield
+```
+
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Start the application
+### 3. Start CryptoShield
 
 ```bash
 npm start
 ```
 
-Open `http://localhost:3000` in your browser.
+Open the application in your browser:
 
-### 3. Load the browser extension
+```text
+http://localhost:3000
+```
 
-1. Open `chrome://extensions`.
+### 4. Install the browser extension
+
+1. Open `chrome://extensions` in Google Chrome.
 2. Enable Developer Mode.
-3. Click **Load unpacked**.
-4. Select the `extension/` folder.
+3. Select **Load unpacked**.
+4. Choose the `extension/` directory from the cloned project.
 
-### 4. Research environment
+### 5. Set up the research environment
 
 ```bash
 cd research
 pip install -r requirements.txt
 ```
 
-## Disclaimer
+## Research and Development
 
-CryptoShield is an academic cybersecurity prototype intended for research and educational purposes. Detection results should not be treated as definitive proof of fraudulent activity or as a substitute for independent investigation.
+The research directory contains Python scripts for:
 
-## Author
+- Baseline model training.
+- Dataset preparation and validation.
+- Feature ablation experiments.
+- Statistical robustness analysis.
+- Cost-sensitive model evaluation.
+- Temporal drift analysis.
 
-**Pailla Nishitha**
+## Security and Disclaimer
 
-GitHub: https://github.com/Pailla-Nishitha
-# CryptoShield
+CryptoShield is an academic cybersecurity prototype intended for research and educational purposes.
 
-**CryptoShield: A Multi-Layered Real-Time Cryptocurrency Scam Detection and Alert System**
+Risk scores and detection results are indicators for further investigation, not definitive proof of fraudulent activity. Users should independently verify suspicious transactions.
 
-CryptoShield is an AI-powered cybersecurity prototype designed to identify suspicious Bitcoin and Ethereum transactions using machine learning, blockchain APIs, anomaly detection, and real-time risk scoring.
-
-## Features
-
-- Real-time Bitcoin and Ethereum transaction monitoring.
-- Suspicious transaction pattern detection.
-- Wallet risk scoring and scam classification.
-- Machine learning-based detection using TensorFlow.js.
-- Anomaly detection and graph-based wallet relationship analysis.
-- Threat intelligence and community reporting.
-- Social media monitoring and exchange integration.
-- Explainable AI (XAI) support.
-- Live web dashboard with analytics and wallet analysis.
-- Browser extension (Manifest V3) for on-page scam warnings.
-
-## Tech Stack
-
-- **Backend:** Node.js, Express.js, WebSocket.
-- **Machine Learning:** TensorFlow.js.
-- **Frontend:** HTML, CSS, JavaScript.
-- **Blockchain:** Bitcoin and Ethereum APIs.
-- **Research:** Python, pandas, NumPy, scikit-learn, TensorFlow/Keras.
-
-## Project Structure
-
-```text
-server.js
-src/                 Backend modules
-public/              Web dashboard
-extension/           Browser extension
-research/            Python research pipeline
-package.json         Node.js dependencies
-```
-
-## Getting Started
-
-### 1. Install dependencies
-
-```bash
-npm install
-```
-
-### 2. Start the application
-
-```bash
-npm start
-```
-
-Open `http://localhost:3000` in your browser.
-
-### 3. Load the browser extension
-
-1. Open `chrome://extensions`.
-2. Enable Developer Mode.
-3. Click **Load unpacked**.
-4. Select the `extension/` folder.
-
-### 4. Research environment
-
-```bash
-cd research
-pip install -r requirements.txt
-```
-
-## Disclaimer
-
-CryptoShield is an academic cybersecurity prototype intended for research and educational purposes. Detection results should not be treated as definitive proof of fraudulent activity or as a substitute for independent investigation.
+Do not commit API keys, passwords, private datasets, or other sensitive credentials to the repository.
 
 ## Author
 
 **Pailla Nishitha**
 
-GitHub: https://github.com/Pailla-Nishitha
+- GitHub: https://github.com/Pailla-Nishitha
+
+---
+
+*CryptoShield — Intelligent Cryptocurrency Scam Detection and Risk Assessment.*
