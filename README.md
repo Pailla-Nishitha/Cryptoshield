@@ -83,6 +83,9 @@ CryptoShield/
 |-- README.md
 |-- LICENSE
 ```
+## System Architecture
+
+See the [CryptoShield System Architecture](docs/ARCHITECTURE.md) for the complete architecture diagram and component descriptions.
 
 ## Installation and Setup
 
@@ -140,6 +143,7 @@ The research directory contains Python scripts for:
 - Feature ablation experiments.
 - Statistical robustness analysis.
 - Cost-sensitive model evaluation.
+
 - Temporal drift analysis.
 
 ## Security and Disclaimer
