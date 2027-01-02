@@ -27,6 +27,19 @@ CryptoShield is an AI-powered cybersecurity research prototype designed to detec
 | Blockchain | Bitcoin and Ethereum APIs |
 | Research Pipeline | Python, pandas, NumPy, scikit-learn, TensorFlow/Keras |
 | Browser Extension | Chrome Extension Manifest V3 |
+## Application Screenshots
+
+### Main Dashboard
+![CryptoShield Dashboard](screenshots/Dashboard.png)
+
+### Bitcoin Wallet Analysis
+![Bitcoin Analysis](screenshots/Bitcoin.png)
+
+### Ethereum Wallet Analysis
+![Ethereum Analysis](screenshots/Ethereum.png)
+
+### Transaction Graph Analysis
+![Transaction Graph](screenshots/Graph.png)
 
 ## Project Architecture
 
